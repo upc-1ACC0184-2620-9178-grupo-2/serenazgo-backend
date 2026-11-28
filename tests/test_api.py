@@ -13,7 +13,7 @@ def cliente():
 
 def test_contrato_red_estado_asignacion(cliente):
     red = cliente.get("/api/red").json()
-    assert set(red) == {"limites", "nodos", "aristas", "bloqueados", "bases", "n_nodos", "n_aristas", "anclaje", "distrito"}
+    assert set(red) == {"limites", "nodos", "aristas", "bloqueados", "bases", "n_nodos", "n_aristas", "anclaje", "distrito", "clases"}
     assert red["n_nodos"] == 1503 and len(red["bases"]) == 3
 
     est = cliente.get("/api/estado").json()
@@ -107,3 +107,25 @@ def test_cors_permite_el_frontend_desplegado_en_vercel(cliente):
     ajeno = cliente.options("/api/plan", headers={"Origin": "https://sitio-ajeno.com",
                                                   "Access-Control-Request-Method": "GET"})
     assert "access-control-allow-origin" not in ajeno.headers
+
+
+def test_asignacion_automatica_sin_aceptar(cliente):
+    antes = cliente.get("/api/asignacion").json()["metricas"]["atendibles"]
+    assert antes > 0
+    r = cliente.post("/api/asignacion/automatica").json()
+    assert r["confirmadas"] == antes and isinstance(r["sin_cobertura"], list)
+    est = cliente.get("/api/estado").json()
+    assert sum(1 for u in est["unidades"] if u["incidente_asignado"]) == antes          # unidades ocupadas
+    assert len(est["incidentes"]) == 50 - antes                                         # incidentes atendidos
+    log = [d for d in cliente.get("/api/decisiones").json() if d["tipo"] == "confirmacion"]
+    assert len(log) == antes and all(d["operador"] == "automático" for d in log)       # quedó registrado
+    assert cliente.post("/api/asignacion/automatica").json()["confirmadas"] == 0       # nada más por asignar
+
+
+def test_la_vista_del_plan_trae_la_curva_de_trafico_y_las_clases_de_via(cliente):
+    red = cliente.get("/api/red").json()
+    assert len(red["clases"]) == len(red["aristas"]) and 0 < sum(red["clases"]) < len(red["clases"])
+    v = cliente.get("/api/plan").json()
+    curva = v["trafico_turno"]
+    assert curva[0]["min"] == 0 and curva[-1]["min"] == v["turno"]["duracion_min"] and len(curva) >= 17
+    assert all(p["arterial"] >= p["local"] >= 1.0 for p in curva)

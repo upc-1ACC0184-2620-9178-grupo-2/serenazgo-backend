@@ -54,6 +54,14 @@ class ServicioDespacho:
                 tiempo=p.tiempo, modificada=p.modificada, operador=operador))
         return len(validadas)
 
+    def asignar_automaticamente(self) -> dict:
+        """Recomienda y confirma de una vez, sin que el operador tenga que aceptar (operador = "automático")."""
+        p = self.recomendar()
+        pares = [ParDeConfirmacion(a.incidente_id, a.unidad_id, a.tiempo, False) for a in p.asignaciones]
+        n = self.confirmar(pares, operador="automático") if pares else 0
+        return {"confirmadas": n, "sin_cobertura": [s.incidente_id for s in p.sin_cobertura],
+                "tiempo_medio": p.metricas.tiempo_medio}
+
     def escalar(self, ids: list[str]) -> int:
         self._bus.publicar(IncidentesEscalados(incidentes=tuple(ids)))
         return len(ids)

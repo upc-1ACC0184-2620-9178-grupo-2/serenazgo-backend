@@ -153,6 +153,10 @@ Por defecto el plan **sigue la hora real de Lima (UTC-5)** y los eventos nuevos 
 - **Asignación automática al que llega antes:** cada evento que llega va al serenazgo que **tarda menos en llegar** (no al más cerca en
   línea recta) en toda la zona de Ventanilla, ponderando prioridad, plazo y carga; si cambia algo (cancelación, baja, hora punta) se reasigna.
   `tests/test_patrullaje_trafico.py` verifica que el elegido sea el de menor tiempo de viaje con el tráfico de esa hora (3, 8 y 18 h).
+- **Línea de tráfico:** `GET /api/red` entrega `clases` (1 = avenida, 0 = calle local, mismo orden que `aristas`) para pintar la red según la
+  congestión de la hora, y `GET /api/plan` entrega `trafico_turno` (factor cada 30 min a lo largo del turno) para dibujar la curva.
+- **Asignación automática sin aceptar:** en el plan, cada evento se asigna solo al instante. En el despacho clásico, `POST /api/asignacion/automatica`
+  recomienda y confirma de una vez (operador «automático», queda en `/api/decisiones`); el operador ya no tiene que aceptar.
 - `GET /api/plan` entrega `turno.trafico` (nivel y factores) y, por serenazgo, su `puesto` de patrullaje y los minutos que tardó en llegar.
 
 | Método y ruta | Descripción |

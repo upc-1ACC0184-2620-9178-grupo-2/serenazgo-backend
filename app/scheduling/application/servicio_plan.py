@@ -387,6 +387,7 @@ class ServicioPlan:
                       "zona_horaria": "Lima (UTC-5)", "eventos_por_hora": plan.eventos_por_hora,
                       "ahora": fecha(plan.ahora).isoformat(timespec="minutes"),
                       "hora": fecha(plan.ahora).strftime("%H:%M")},
+            "trafico_turno": self._trafico_turno(plan),
             "estrategia": plan.estrategia.nombre,
             "estrategias": [{"nombre": n, "descripcion": e.descripcion} for n, e in ESTRATEGIAS.items()],
             "serenazgos": serenazgos, "eventos": eventos, "sin_cobertura": plan.pendientes_sin_asignar(),
@@ -394,6 +395,18 @@ class ServicioPlan:
                       for b in self._bases.bases()],
             "metricas": plan.resumen(),
         }
+
+    @staticmethod
+    def _trafico_turno(plan: PlanDeTurno) -> list[dict]:
+        """Cómo cambia el tráfico a lo largo del turno (cada 30 min), para dibujar la curva."""
+        out = []
+        dur = int(plan.turno.duracion_min)
+        for m in list(range(0, dur, 30)) + [dur]:
+            f = plan.turno.a_fecha(min(m, dur - 1) if m == dur else m)
+            t = trafico_a_las(f)
+            out.append({"min": m, "hora": plan.turno.a_fecha(m).strftime("%H:%M"),
+                        "arterial": t.arterial, "local": t.local})
+        return out
 
     def _posicion_y_estado(self, plan: PlanDeTurno, sid: int):
         s = plan.serenazgos[sid]

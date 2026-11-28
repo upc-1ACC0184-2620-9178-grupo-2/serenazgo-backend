@@ -121,6 +121,10 @@ class SimulatedGraphProvider(GraphProvider):
             self._adj_tr[clave] = adj
         return self._adj_tr[clave]
 
+    def clases_viales(self):
+        return [1 if d.get("clase") == "arterial" else 0
+                for a, b, d in self._G.edges(data=True) if a < self._n and b < self._n]
+
     def aristas_viales(self):
         return [(a, b) for a, b in self._G.edges if a < self._n and b < self._n]
 

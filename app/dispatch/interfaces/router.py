@@ -39,6 +39,11 @@ def crear_router(despacho: ServicioDespacho, lock: RLock) -> APIRouter:
             n = despacho.confirmar([ParDeConfirmacion(**p.model_dump()) for p in d.pares])
         return {"confirmadas": n}
 
+    @r.post("/asignacion/automatica")  # asigna y confirma sin intervención del operador
+    def automatica():
+        with lock:
+            return despacho.asignar_automaticamente()
+
     @r.post("/escalar")  # RF08
     def escalar(d: EscalarIn):
         return {"escalados": despacho.escalar(d.incidentes)}
