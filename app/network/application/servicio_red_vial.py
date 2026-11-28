@@ -65,6 +65,7 @@ class ServicioRedVial:
             "limites": self._p.limites(),
             "nodos": [[round(x, 3), round(y, 3)] for x, y in xy[:n]],
             "aristas": self._p.aristas_viales(),
+            "clases": self._p.clases_viales(),       # 1 = avenida, 0 = calle local (para colorear el tráfico)
             "bloqueados": self._p.bloqueados(),
             "n_nodos": self._p.n_nodos(),
             "n_aristas": self._p.n_aristas(),

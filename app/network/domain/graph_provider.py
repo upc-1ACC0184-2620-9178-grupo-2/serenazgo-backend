@@ -24,6 +24,10 @@ class GraphProvider(ABC):
         """Adyacencia con los tiempos afectados por el tráfico (`Trafico`). Por defecto, vía libre."""
         return self.adyacencia()
 
+    def clases_viales(self) -> list[int]:
+        """Tipo de cada tramo de `aristas_viales` (mismo orden): 1 = avenida, 0 = calle local."""
+        return [0] * len(self.aristas_viales())
+
     @abstractmethod
     def aristas_viales(self) -> list[tuple[int, int]]:
         """Tramos de calle entre intersecciones (para dibujar el mapa)."""
